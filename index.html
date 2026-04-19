@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title> Password Strength Analyzer </title>
+<style>
+body {
+    font-family: TimesNewRoman, Arial;
+    background: linear-gradient(110.5deg, rgba(248, 196, 249, 0.66) 22.8%, rgba(253, 122, 4, 0.15) 64.6%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+.container {
+    background: linear-gradient(122.3deg, rgb(111, 71, 133) 14.6%, rgb(232, 129, 166) 29.6%, rgb(237, 237, 183) 42.1%, rgb(244, 166, 215) 56.7%, rgb(154, 219, 232) 68.7%, rgb(238, 226, 159) 84.8%);;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    width: 360px;
+    text-align: center;
+}
+h2 { color: rgb(0, 0, 0); }
+.input-box {
+    position: relative;
+}
+input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+.toggle {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    cursor: pointer;
+    font-size: 14px;
+}
+.strength-bar {
+    height: 10px;
+    width: 100%;
+    background: #eee;
+    border-radius: 5px;
+    margin-top: 10px;
+    overflow: hidden;
+}
+.strength-fill {
+    height: 100%;
+    width: 0%;
+    transition: 0.4s;
+}
+.strength-text {
+    font-weight: bold;
+    margin-top: 8px;
+}
+ul {
+    text-align: left;
+    font-size: 14px;
+}
+button {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    background: #d5a6bd;
+    color: white;
+    cursor: pointer;
+}
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+input[type="password"]::-webkit-credentials-auto-fill-button {
+    visibility: hidden;
+}
+</style>
+</style>
+</head>
+<body>
+<div class="container">
+    <h2>🔐 Password Strength Analyzer</h2>
+    <div class="input-box">
+        <input type="password" id="password" placeholder="Enter password" onkeyup="checkPassword()">
+        <span class="toggle" onclick="togglePassword()">👁</span>
+    </div>
+    <div class="strength-bar">
+        <div id="strength-fill" class="strength-fill"></div>
+    </div>
+    <div id="strength-text" class="strength-text"></div>
+    <ul id="suggestions"></ul>
+    <button onclick="clearPasswords()">Reset Saved Passwords</button>
+</div>
+<script>
+function togglePassword() {
+    let input = document.getElementById("password");
+    input.type = input.type === "password" ? "text" : "password";
+}
+function checkPassword() {
+    let password = document.getElementById("password").value;
+    let strength = 0;
+    let suggestions = [];
+    let stored = JSON.parse(localStorage.getItem("passwords")) || [];
+    if (stored.includes(password)) {
+        alert("⚠️ Password already used!");
+        return;
+    }
+    if (password.length >= 8) strength++; else suggestions.push("At least 8 characters long");
+    if (/[A-Z]/.test(password)) strength++; else suggestions.push("Include any uppercase letter");
+    if (/[a-z]/.test(password)) strength++; else suggestions.push("Include any lowercase letter");
+    if (/[0-9]/.test(password)) strength++; else suggestions.push("Include any number");
+    if (/[!@#$%^&*]/.test(password)) strength++; else suggestions.push("Include any special character");
+    let fill = document.getElementById("strength-fill");
+    let text = document.getElementById("strength-text");
+    let list = document.getElementById("suggestions");
+    list.innerHTML = "";
+    suggestions.forEach(s => {
+        let li = document.createElement("li");
+        li.textContent = s;
+        list.appendChild(li);
+    });
+    let percent = (strength / 5) * 100;
+    fill.style.width = percent + "%";
+    if (strength <= 2) {
+        fill.style.background = "red";
+        text.textContent = "Weak ❌ (" + percent + "%)";
+    } 
+    else if (strength <= 4) {
+        fill.style.background = "orange";
+        text.textContent = "Medium ⚠️ (" + percent + "%)";
+    } 
+    else {
+        fill.style.background = "green";
+        text.textContent = "Strong ✅ (" + percent + "%)";
+    }
+
+    // Save only strong passwords
+    if (strength === 5 && !stored.includes(password)) {
+        stored.push(password);
+        localStorage.setItem("passwords", JSON.stringify(stored));
+    }
+}
+function clearPasswords() {
+    localStorage.removeItem("passwords");
+    alert("Saved passwords cleared!");
+}
+</script>
+</body>
+</html>
